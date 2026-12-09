@@ -1,0 +1,242 @@
+import { CalendarIcon } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { FiSearch } from "react-icons/fi";
+interface FormState {
+    master: string;
+    client: string;
+    userType: string;
+    userStatus: string;
+    startDate: string;
+    endDate: string;
+    clientCode: string;
+}
+
+interface ReportRow {
+    code: string;
+    name: string;
+    cash: number;
+    valan: number;
+    settlement: number;
+    balance: string;
+}
+
+const sampleData: ReportRow[] = [
+    {
+        code: "JIOFIN27march2025",
+        name: "N",
+        cash: 0.12,
+        valan: 0.12,
+        settlement: 0.12,
+        balance: "0.00 Dr",
+    },
+    {
+        code: "JIOFIN27march2025",
+        name: "RUH",
+        cash: 0.12,
+        valan: 0.12,
+        settlement: 0.12,
+        balance: "0.00 Dr",
+    },
+    {
+        code: "JIOFIN27march2025",
+        name: "PAULO JOSÉ MOUTINHO TAVARES",
+        cash: 0.12,
+        valan: 0.12,
+        settlement: 0.12,
+        balance: "0.00 Dr",
+    },
+    {
+        code: "JIOFIN27march2025",
+        name: "PRATHIMESH PATIL",
+        cash: 0.12,
+        valan: 0.12,
+        settlement: 0.12,
+        balance: "0.00 Dr",
+    },
+    {
+        code: "JIOFIN27march2025",
+        name: "PRATHIMESH PATIL",
+        cash: 0.12,
+        valan: 0.12,
+        settlement: 0.12,
+        balance: "0.00 Dr",
+    },
+];
+
+
+
+const ReportFilter: React.FC = () => {
+    const [reportType, setReportType] = useState("Cash");
+    const [searchText, setSearchText] = useState("");
+    const [form, setForm] = useState<FormState>({
+        master: "",
+        client: "",
+        userType: "",
+        userStatus: "",
+        startDate: "",
+        endDate: "",
+        clientCode: "",
+    });
+
+
+    const handleSearch = () => {
+        console.log("Search data:", form);
+    };
+
+    const handleClear = () => {
+        setForm({
+            master: "",
+            client: "",
+            userType: "",
+            userStatus: "",
+            startDate: "",
+            endDate: "",
+            clientCode: "",
+        });
+    };
+    const inputRef = useRef<HTMLInputElement>(null);
+    const endDateRef = useRef<HTMLInputElement>(null);
+
+
+    const openDatePicker = () => {
+        inputRef.current?.showPicker?.(); // modern browsers
+        inputRef.current?.focus();        // fallback
+    };
+    const openEndDatePicker = () => {
+        endDateRef.current?.showPicker?.(); // modern browsers
+        endDateRef.current?.focus();        // fallback
+    };
+
+    return (
+    <>    
+    <div className="rounded-xl p-[1px] dark:bg-gradient-to-r from-[#6659b0] to-[#b4735b] mt-6">
+        <div className=" bg-white dark:bg-[linear-gradient(to_right,_rgb(10,10,10),_rgb(14,14,15),_rgba(5,5,5,0.86))] p-6 rounded-xl text-black dark:text-white shadow-lg border border-gray-300 dark:border-gray-600 w-full">
+            <div className="flex flex-col md:flex-row md:items-center  md:justify-between my-4 gap-4 w-full md:w-auto">
+                {/* Report Type Section */}
+                <div className="flex flex-wrap items-center  gap-3">    
+                    <span className="text-sm">Report Type:</span>
+                    {["Cash", "Deposit", "Settlement"].map((type) => (
+                        <label key={type} className="flex items-center gap-1 text-sm cursor-pointer">
+                            <input
+                                type="radio"
+                                name="reportType"
+                                value={type}
+                                checked={reportType === type}
+                                onChange={() => setReportType(type)}
+                                className="accent-blue-500"
+                            />
+                            {type}
+                        </label>
+                    ))}
+                </div>
+
+                {/* Search Input */}
+                <div className="relative w-full md:w-64">
+                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400" />
+                     <div className="rounded-md p-[1px] dark:bg-gradient-to-r from-[#6659b0] to-[#b4735b]">
+                    <input
+                        type="text"
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                        placeholder="Search Client Code"
+                        className="w-full pl-8 pr-4 py-1.5 rounded bg-white dark:bg-[linear-gradient(to_right,_rgb(10,10,10),_rgb(14,14,15),_rgba(5,5,5,0.86))] dark:text-white border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-1 focus:ring-gray-500"
+                    />
+                    </div>
+                </div>
+            </div>
+            <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+                <div>
+                    <label className="block text-sm mb-1">Start Date</label>
+                    <div className="relative">
+                         <div className="rounded-md p-[1px] dark:bg-gradient-to-r from-[#6659b0] to-[#b4735b]">
+                        <input
+                            type="date"
+                            ref={inputRef}
+                            placeholder="dd-mm-yyyy"
+                            onClick={openDatePicker}
+                            className="custom-date-input block w-full bg-white dark:bg-[linear-gradient(to_bottom_right,_#0d0d0d,_#1c1c1c)] border border-gray-300 dark:border-[#2d2d2d] rounded-md py-2 pl-3 pr-10 text-base text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                        </div>
+                        <div
+                            onClick={openDatePicker}
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-gray-400"
+                        >
+                            <CalendarIcon className="h-5 w-5" />
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label className="block text-sm mb-1">End Date</label>
+                    <div className="relative">
+                         <div className="rounded-md p-[1px] dark:bg-gradient-to-r from-[#6659b0] to-[#b4735b]">
+                        <input
+                            type="date"
+                            ref={endDateRef}
+                            placeholder="dd-mm-yyyy"
+                            onClick={openEndDatePicker}
+                            className="custom-date-input block w-full bg-white dark:bg-[linear-gradient(to_bottom_right,_#0d0d0d,_#1c1c1c)] border border-gray-300 dark:border-[#2d2d2d] rounded-md py-2 pl-3 pr-10 text-base text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                        </div>
+                        <div
+                            onClick={openEndDatePicker}
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-gray-400"
+                        >
+                            <CalendarIcon className="h-5 w-5" />
+                        </div>
+                    </div>
+                </div>
+                <div className="flex flex-wrap gap-4 mt-5">
+                    <button
+                        onClick={handleSearch}
+                        className="bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-br dark:from-[#6659b0] dark:to-[#b4735b] px-6 py-1 rounded text-white font-semibold"
+                    >
+                        Search
+                    </button>
+                    <button
+                        onClick={handleClear}
+                        className="bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-br dark:from-[#6659b0] dark:to-[#b4735b] px-6 py-1 rounded text-white font-semibold"
+                    >
+                        Clear
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+        </div>
+        <div className="rounded-xl p-[1px] dark:bg-gradient-to-r from-[#6659b0] to-[#b4735b] mt-6">
+        <div className="w-full overflow-x-auto rounded-xl shadow-md bg-white text-black dark:bg-[linear-gradient(to_right,_rgb(10,10,10),_rgb(14,14,15),_rgba(5,5,5,0.86))]  dark:text-white   "> 
+      <table className="min-w-[600px] w-full text-sm text-left bg-white text-black dark:bg-[linear-gradient(to_right,_rgb(10,10,10),_rgb(14,14,15),_rgba(5,5,5,0.86))]  dark:text-white ">
+        <thead className="border-b border-gray-400 dark:border-gray-600 bg-gray-100 dark:bg-[linear-gradient(to_bottom_right,_#0d0d0d,_#1c1c1c)]">
+          <tr>
+            <th className="px-4 py-3 font-medium">Code</th>
+            <th className="px-4 py-3 font-medium">Name</th>
+            <th className="px-4 py-3 font-medium">Cash</th>
+            <th className="px-4 py-3 font-medium">Valan</th>
+            <th className="px-4 py-3 font-medium">Settlement</th>
+            <th className="px-4 py-3 font-medium text-right">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sampleData.map((row, index) => (
+            <tr
+              key={index}
+              className="border-b border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-white/10 transition"
+            >
+              <td className="px-4 py-2">{row.code}</td>
+              <td className="px-4 py-2">{row.name}</td>
+              <td className="px-4 py-2">{row.cash}</td>
+              <td className="px-4 py-2">{row.valan}</td>
+              <td className="px-4 py-2">{row.settlement}</td>
+              <td className="px-4 py-2 text-right text-red-500">{row.balance}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    </div>
+    </>
+    );
+};
+
+export default ReportFilter;
