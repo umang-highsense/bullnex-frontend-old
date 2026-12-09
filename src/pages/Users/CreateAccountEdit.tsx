@@ -63,7 +63,7 @@ const AccountEdit = () => {
   const [selected, setSelected] = React.useState<string[]>([]);
   const [marginType, setMarginType] = useState("lot");
   const [activeMode, setActiveMode] = useState<"NORMAL" | "PRO">("NORMAL");
-  const [fetchedUserData, setFetchedUserData] = useState<any>(null);
+  const [, setFetchedUserData] = useState<any>(null);
 
   const hasFetched = useRef(false);
 
@@ -1189,10 +1189,6 @@ const AccountEdit = () => {
     setSelectedScriptsncds(selectedScriptsncds.filter((s) => s !== script));
   };
 
-  const accountTypeName = AccountList.find(item => 
-  item.id.toString() == fetchedUserData?.account_setting?.accountType?.toString()
-)?.roleName || "";
-  console.log("🚀 ~ AccountEdit ~ accountTypeName:", AccountList)
 
 
   return (

@@ -8,8 +8,10 @@ export const ServerAPI = {
 };
 
 export const API = {
-  BaseUrl: "https://uatapi.bullnex.xyz/api", //live
-  // BaseUrl: "http://192.168.1.14:4026/api", //local
+  // Set in .env (VITE_API_BASE_URL). Restart the dev server after changing it.
+  BaseUrl: import.meta.env.VITE_API_BASE_URL,
+  // Set in .env (VITE_SOCKET_URL).
+  SocketUrl: import.meta.env.VITE_SOCKET_URL,
 };
 
 export const EndPoint = {

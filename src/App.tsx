@@ -19,7 +19,6 @@ import Master from "./components/common/master";
 import Dealer from "./components/common/Dealer";
 import Broker from "./components/common/Broker";
 import Createaccount from "./pages/Users/CreateAccount.tsx";
-import CreateaccountEdit from "./pages/Users/CreateAccountEdit";
 
 import Log from "./components/common/Logs";
 import Usereditlogs from "./components/common/User Edit Logs";

@@ -1,5 +1,6 @@
 // socketApi.ts
 import { io, Socket } from "socket.io-client";
+import { API } from "./serverApi";
 
 type ServerToClientEvents = {
   stock_price_update: (response: StockData) => void;
@@ -49,7 +50,7 @@ export interface StockData {
 
 class SocketService {
   private socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
-  private readonly SOCKET_URL = "https://uatapi.bullnex.xyz";
+  private readonly SOCKET_URL = API.SocketUrl;
   private subscribedInstruments: number[] = [];
 
   connect(): void {

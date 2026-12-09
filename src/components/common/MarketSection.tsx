@@ -7,6 +7,7 @@ import { HiArrowsPointingIn } from "react-icons/hi2";
 import DataTable from "react-data-table-component";
 import { useTheme } from "../../context/ThemeContext";
 import axios from "axios";
+import { API, EndPoint } from "../api/serverApi";
 import { useAppDispatch } from "../../store/hooks";
 import { addScriptToWatchlist, removeAllScripts } from "../../store/apiThunks";
 
@@ -204,7 +205,7 @@ const MarketSection = ({
       const token = localStorage.getItem("jwt");
       const sessionKey = localStorage.getItem("sessionkey"); // Get sessionkey from localStorage
       const response = await axios.get(
-        `https://uatapi.bullnex.xyz/api/watchlist/getList?exchange=${exchange}`,
+        `${API.BaseUrl}${EndPoint.watch_list}?exchange=${exchange}`,
         {
           headers: {
             Authorization: `Bearer ${token || ""}`,

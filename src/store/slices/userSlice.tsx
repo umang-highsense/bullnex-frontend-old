@@ -148,7 +148,7 @@ const userSlice = createSlice({
         }
       )
 
-      .addCase(getUserById.fulfilled, (state, action) => {
+      .addCase(getUserById.fulfilled, () => {
         // Handle the fetched user data here
         // You might want to store it in your state
       });

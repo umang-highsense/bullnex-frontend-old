@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { FaSearch } from "react-icons/fa";
 import { RefreshCcw, Search, X } from 'lucide-react';
 import LimitTradeTable from "../../modals/LimitTradeTable";
 import TradesTable from "../../modals/TradesTable";
