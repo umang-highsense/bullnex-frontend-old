@@ -85,6 +85,7 @@ const authSlice = createSlice({
       localStorage.removeItem("accountname");
       localStorage.removeItem("sessionkey");
       localStorage.removeItem("rememberMe");
+      localStorage.removeItem("permissions");
       return {
         ...initialState,
         loading: false,
@@ -127,11 +128,7 @@ const authSlice = createSlice({
           state.accountname = data.accountname;
           state.role = data.role;
           state.userRole = data.role; // Set userRole same as role
-          // state.permissions = data.permissions || [];
-          const storedPermissions = localStorage.getItem("permissions");
-          state.permissions = storedPermissions
-            ? JSON.parse(storedPermissions)
-            : null;
+          state.permissions = data.permissions || [];
 
           // Store in localStorage if needed
           localStorage.setItem("jwt", data.token);

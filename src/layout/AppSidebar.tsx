@@ -362,7 +362,14 @@ const AppSidebar: React.FC = () => {
   const location = useLocation();
   const { role } = useAppSelector((state) => state.auth);
   const storedPermissions = localStorage.getItem("permissions");
-  const permissions = storedPermissions ? JSON.parse(storedPermissions) : [];
+  let permissions: any[] = [];
+  try {
+    const parsed = storedPermissions ? JSON.parse(storedPermissions) : [];
+    permissions = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    permissions = [];
+  }
+  const can = (perm: string) => hasPermission(permissions, perm, role);
   const [openSubmenu, setOpenSubmenu] = useState<{
     type: "main" | "others";
     index: number;
@@ -433,10 +440,7 @@ const AppSidebar: React.FC = () => {
         if (nav.hideFor?.includes(role || "")) return null;
 
         // Check if user has permission for this nav item
-        if (
-          nav.requiredPermission &&
-          !hasPermission(permissions, nav.requiredPermission)
-        ) {
+        if (nav.requiredPermission && !can(nav.requiredPermission)) {
           return null;
         }
 
@@ -444,7 +448,7 @@ const AppSidebar: React.FC = () => {
         if (nav.subItems) {
           const filteredSubItems = nav.subItems.filter((subItem) => {
             if (subItem.requiredPermission) {
-              return hasPermission(permissions, subItem.requiredPermission);
+              return can(subItem.requiredPermission);
             }
             return true;
           });
