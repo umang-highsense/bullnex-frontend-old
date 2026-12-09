@@ -43,9 +43,12 @@ import {
 const MarketWatch = () => {
   const dispatch = useAppDispatch();
   const { data: watchListData } = useAppSelector((state) => state.api);
-  const watchList = watchListData?.data?.data;
+  const rawWatchList = watchListData?.data?.data;
+  const watchList: any[] = Array.isArray(rawWatchList) ? rawWatchList : [];
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [stocks, setStocks] = useState<Record<number, StockData>>({});
-  const [Scripts, setScripts] = useState([]);
+  const [Scripts, setScripts] = useState<any[]>([]);
   const [addedScripts, setAddedScripts] = useState<any[]>([]);
   const [subscribedInstruments, setSubscribedInstruments] = useState<number[]>(
     []
@@ -68,8 +71,19 @@ const MarketWatch = () => {
     dispatch(fetchWatchList({ exchange: "" }));
     dispatch(fetchAddedScripts())
       .unwrap()
-      .then((res) => setScripts(res.data))
-      .catch(console.error);
+      .then((res: any) => {
+        const list = res?.data ?? res;
+        setScripts(Array.isArray(list) ? list : []);
+        setLoadError(null);
+      })
+      .catch((err: any) => {
+        console.error("fetchAddedScripts failed:", err);
+        setScripts([]);
+        setLoadError(
+          err?.message || err?.error?.message || "Could not load market watch"
+        );
+      })
+      .finally(() => setLoading(false));
   }, [dispatch, refreshTrigger]);
 
   const refreshData = () => {
@@ -227,8 +241,8 @@ const MarketWatch = () => {
   const transformedData = useMemo(() => {
     const data = [
       ...addedScripts.map((added) => {
-        const watchListItem = Array.isArray(watchList)
-          ? watchList?.find(
+        const watchListItem = watchList.length
+          ? watchList.find(
               (item) =>
                 item?.instrument_token?.toString() === added?.Script?.toString()
             )
@@ -238,7 +252,7 @@ const MarketWatch = () => {
 
         const scriptName = watchListItem
           ? watchListItem.tradingsymbol
-          : added.Script.toString();
+          : String(added?.Script ?? "");
 
         return {
           Script: scriptName,
@@ -254,7 +268,7 @@ const MarketWatch = () => {
             "N/A",
           LTP:
             socketData?.last_price?.toFixed(2) ??
-            added.LTP?.toFixed(2) ??
+            (typeof added?.LTP === "number" ? added.LTP.toFixed(2) : added?.LTP) ??
             "N/A",
           "Change(%)": socketData?.change
             ? `${socketData.change?.toFixed(2)}%`
@@ -282,11 +296,11 @@ const MarketWatch = () => {
           (s) =>
             !addedScripts.some(
               (added) =>
-                added?.Script.toString() == s?.instrument_token?.toString()
+                String(added?.Script) == String(s?.instrument_token)
             )
         )
         .map((s) => {
-          const watchListItem = watchList?.find(
+          const watchListItem = watchList.find(
             (item: any) => item?.instrument_token == s?.instrument_token
           );
 
@@ -300,9 +314,13 @@ const MarketWatch = () => {
             Name: watchListItem?.name ?? scriptName,
             "Bid Rate": s?.depth?.buy?.[0]?.price?.toFixed(2) ?? "N/A",
             "Ask Rate": s?.depth?.sell?.[0]?.price?.toFixed(2) ?? "N/A",
-            LTP: s?.last_price?.toFixed(2),
-            "Change(%)": `${s?.change?.toFixed(2)}%`,
-            "Net Change": `${(s?.last_price - s?.ohlc?.close)?.toFixed(2)}%`,
+            LTP: s?.last_price?.toFixed(2) ?? "N/A",
+            "Change(%)":
+              s?.change != null ? `${s.change.toFixed(2)}%` : "N/A",
+            "Net Change":
+              s?.last_price != null && s?.ohlc?.close != null
+                ? `${(s.last_price - s.ohlc.close).toFixed(2)}`
+                : "N/A",
             High: s?.ohlc?.high,
             Low: s?.ohlc?.low,
             Open: s?.ohlc?.open,
@@ -361,7 +379,9 @@ const MarketWatch = () => {
   };
 
   useEffect(() => {
-    const scriptTokens = Scripts.flatMap((s: any) => s.instrument_tokens ?? []);
+    const scriptTokens = (Array.isArray(Scripts) ? Scripts : []).flatMap(
+      (s: any) => (Array.isArray(s?.instrument_tokens) ? s.instrument_tokens : [])
+    );
 
     setSubscribedInstruments(scriptTokens);
   }, [Scripts]);
@@ -386,11 +406,11 @@ const MarketWatch = () => {
   };
 
   useEffect(() => {
-    if (Scripts) {
+    if (Array.isArray(Scripts)) {
       // Flatten all scripts from all exchanges
       const allScripts = Scripts.flatMap(
         (script: any) =>
-          script.instrument_tokens?.map((token: number) => ({
+          (Array.isArray(script?.instrument_tokens) ? script.instrument_tokens : []).map((token: number) => ({
             Script: token.toString(),
             // Add other necessary fields from your API
           })) || []
@@ -403,7 +423,21 @@ const MarketWatch = () => {
     <>
       <div className="grid grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 space-y-6">
-          {Scripts?.map((script: any) => (
+          {loading && (
+            <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+              Loading market watch...
+            </div>
+          )}
+          {!loading && loadError && (
+            <div className="p-6 text-center text-red-500">{loadError}</div>
+          )}
+          {!loading && !loadError && Scripts.length === 0 && (
+            <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+              No market segments assigned to this account. Assign market
+              access (NSE / MCX / etc.) to the user to see scripts here.
+            </div>
+          )}
+          {Scripts.map((script: any) => (
             <MarketSection
               key={script.market_access}
               title={script.market_access}
