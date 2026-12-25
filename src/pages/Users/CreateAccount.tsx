@@ -90,8 +90,11 @@ const AccountSettingsPage = () => {
     // error,
   } = useAppSelector((state) => state.api);
 
-  const AccountList = accountType?.data?.data?.account_type;
-  const roleOptions = accountType?.data?.data?.role_permission;
+  // The API sends role_name; the form reads roleName.
+  const withRoleName = (list: any[] = []) =>
+    list.map((role) => ({ ...role, roleName: role.role_name ?? role.roleName }));
+  const AccountList = withRoleName(accountType?.data?.data?.account_type);
+  const roleOptions = withRoleName(accountType?.data?.data?.role_permission);
   const marketOptions: MarketOption[] =
     accountType?.data?.data?.market_access ?? [];
 
